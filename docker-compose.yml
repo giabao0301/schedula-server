@@ -1,0 +1,45 @@
+services:
+  db:
+    container_name: postgres
+    image: postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      PGDATA: /data/postgres
+    volumes:
+      - db-data:/data/postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - schedula-network
+    restart: unless-stopped
+
+  redis:
+    image: redis
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - schedula-network
+    restart: always
+
+  api:
+    container_name: schedula-api
+    image: giabao144/schedula-api
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/customer
+    ports:
+      - "8088:8080"
+    networks:
+      - schedula-network
+    depends_on:
+      - db
+    restart: unless-stopped
+
+networks:
+  schedula-network:
+    driver: bridge
+
+volumes:
+  db-data:

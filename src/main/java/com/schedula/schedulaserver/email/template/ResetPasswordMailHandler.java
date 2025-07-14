@@ -1,0 +1,36 @@
+package com.schedula.schedulaserver.email.template;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.thymeleaf.spring5.SpringTemplateEngine;
+
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+@Getter
+@Setter
+@Slf4j
+public class ResetPasswordMailHandler extends AbstractMailHandler {
+
+    public ResetPasswordMailHandler(JavaMailSender mailSender, SpringTemplateEngine templateEngine, Map<String, Object> variables, String senderMail, String... recipientMails) {
+        super(mailSender, templateEngine, senderMail, recipientMails, variables);
+    }
+
+    @Override
+    public String getMailSubject() {
+        return "GO - Reset Password";
+    }
+
+    @Override
+    public String getTemplate() {
+        return "reset-password-mail-template.html";
+    }
+
+    @Override
+    public Charset getCharset() {
+        return StandardCharsets.UTF_8;
+    }
+}

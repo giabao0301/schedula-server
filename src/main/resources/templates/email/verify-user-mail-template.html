@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify Your Email - Thanks for Signing Up!</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+            Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 12px auto;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            text-align: center;
+            flex: 1;
+            width: 100%;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 100%;
+            margin: 0 auto 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .thanks-text {
+            font-size: clamp(10px, 2vw, 12px);
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .main-heading {
+            font-size: clamp(24px, 5vw, 32px);
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: clamp(40px, 8vw, 60px);
+            line-height: 1.2;
+        }
+
+        .greeting {
+            font-size: clamp(16px, 3vw, 18px);
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .description {
+            font-size: clamp(14px, 2.5vw, 16px);
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: clamp(40px, 8vw, 50px);
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 10px;
+        }
+
+        .verify-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            color: white !important;
+            padding: clamp(12px, 3vw, 16px) clamp(28px, 6vw, 40px);
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: clamp(14px, 2.5vw, 16px);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+            margin-bottom: clamp(40px, 8vw, 60px);
+            border: none;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .verify-button:active {
+            transform: translateY(0);
+        }
+
+        .disclaimer {
+            color: #666;
+            padding: 0 10px;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            color: white;
+            padding: clamp(15px, 3vw, 20px);
+            text-align: center;
+            font-size: clamp(12px, 2vw, 14px);
+            width: 50%;
+            margin: 0 auto;
+        }
+
+        /* Tablet styles */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 90%;
+            }
+        }
+
+        /* Mobile landscape and small tablets */
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 20px;
+                max-width: 95%;
+            }
+
+            .logo {
+                width: 70px;
+                height: 70px;
+                font-size: 32px;
+                margin-bottom: 30px;
+            }
+
+            .main-heading {
+                margin-bottom: 40px;
+            }
+
+            .description {
+                margin-bottom: 35px;
+            }
+
+            .verify-button {
+                margin-bottom: 45px;
+                min-width: 180px;
+            }
+        }
+
+        /* Mobile portrait */
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 15px;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+                margin-bottom: 25px;
+            }
+
+            .thanks-text {
+                letter-spacing: 1.5px;
+                margin-bottom: 15px;
+            }
+
+            .main-heading {
+                margin-bottom: 35px;
+                padding: 0 5px;
+            }
+
+            .description {
+                margin-bottom: 30px;
+                padding: 0 5px;
+            }
+
+            .verify-button {
+                margin-bottom: 40px;
+                min-width: 160px;
+                letter-spacing: 0.5px;
+            }
+
+            .disclaimer {
+                padding: 0 5px;
+            }
+
+            .footer {
+                width: 100%;
+                margin: 0 auto;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 320px) {
+            .container {
+                padding: 25px 10px;
+            }
+
+            .logo {
+                width: 55px;
+                height: 55px;
+                font-size: 26px;
+            }
+
+            .verify-button {
+                min-width: 140px;
+                padding: 10px 24px;
+            }
+        }
+
+        /* Large screens */
+        @media (min-width: 1200px) {
+            .container {
+                padding: 80px 20px;
+            }
+
+            .logo {
+                width: 90px;
+                height: 90px;
+                font-size: 40px;
+                margin-bottom: 50px;
+            }
+
+            .main-heading {
+                font-size: 36px;
+                margin-bottom: 70px;
+            }
+
+            .description {
+                font-size: 17px;
+                margin-bottom: 60px;
+            }
+
+            .verify-button {
+                padding: 18px 45px;
+                font-size: 17px;
+                margin-bottom: 70px;
+            }
+        }
+
+        /* High DPI displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .logo {
+                box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+            }
+
+            .verify-button {
+                box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            .main-heading {
+                margin-bottom: 25px;
+            }
+
+            .description {
+                margin-bottom: 25px;
+            }
+
+            .verify-button {
+                margin-bottom: 30px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background-color: white;
+            }
+
+            .verify-button {
+                background: #8b5cf6 !important;
+                color: white !important;
+                text-decoration: underline;
+            }
+
+            .footer {
+                background: #8b5cf6 !important;
+                color: white !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <img src="https://res.cloudinary.com/dipiog2a2/image/upload/v1752436292/schedula_logo_100_imy212.png" alt="Logo" class="logo" />
+
+    <div class="thanks-text">Thanks for signing up!</div>
+
+    <h1 class="main-heading">Verify Your E-mail Address</h1>
+
+    <div class="greeting">Hi <span th:text="${name}"></span>,</div>
+
+    <p class="description">
+        You're almost ready to get started. Please click on the button below to
+        verify your email address.
+    </p>
+
+    <a
+            th:href="@{${frontendUrl + '/verify-email'}(token=${verifyToken})}"
+            class="verify-button"
+    >Verify Your Email</a
+    >
+
+    <p class="disclaimer">
+        If you did not create an account, please ignore this email.
+    </p>
+</div>
+
+<footer class="footer">
+    Copyrights ©
+    <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span> Your
+    Company Name. All Rights Reserved
+</footer>
+</body>
+</html>
