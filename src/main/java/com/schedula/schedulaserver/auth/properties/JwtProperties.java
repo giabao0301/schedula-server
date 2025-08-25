@@ -6,11 +6,11 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
-@ConfigurationProperties(prefix = "jwt")
+@ConfigurationProperties(prefix = "schedula.jwt")
 @Component
 @Data
 public class JwtProperties {
-    private Duration tokenExp;
+    private Duration accessTokenExp;
     private Duration refreshTokenExp;
     private String secretKey;
 }

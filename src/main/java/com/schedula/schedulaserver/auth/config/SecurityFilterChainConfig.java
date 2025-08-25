@@ -1,5 +1,10 @@
 package com.schedula.schedulaserver.auth.config;
 
+import com.schedula.schedulaserver.auth.handler.CustomAuthenticationFailureHandler;
+import com.schedula.schedulaserver.auth.handler.CustomLogoutHandler;
+import com.schedula.schedulaserver.auth.handler.CustomLogoutSuccessHandler;
+import com.schedula.schedulaserver.auth.handler.OAuth2LoginSuccessHandler;
+import com.schedula.schedulaserver.auth.service.CustomOAuth2UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,10 +22,15 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 @EnableMethodSecurity
 public class SecurityFilterChainConfig {
 
-    private final JwtAuthenticationConverter jwtAuthenticationConverter;
-    private final AuthenticationEntryPoint authenticationEntryPoint;
-    private final AccessDeniedHandler accessDeniedHandler;
     private final JwtDecoder customJwtDecoder;
+    private final AccessDeniedHandler accessDeniedHandler;
+    private final CustomLogoutHandler customLogoutHandler;
+    private final CustomOAuth2UserService customOAuth2UserService;
+    private final AuthenticationEntryPoint authenticationEntryPoint;
+    private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+    private final CookieBearerTokenResolver cookieBearerTokenResolver;
+    private final JwtAuthenticationConverter jwtAuthenticationConverter;
+    private final CustomAuthenticationFailureHandler customAuthenticationFailureHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -46,6 +56,31 @@ public class SecurityFilterChainConfig {
                                                 .jwtAuthenticationConverter(jwtAuthenticationConverter))
                                 .authenticationEntryPoint(authenticationEntryPoint)
                                 .accessDeniedHandler(accessDeniedHandler)
+                )
+                .oauth2ResourceServer(oauth2 ->
+                        oauth2
+                                .jwt(jwtConfigurer ->
+                                        jwtConfigurer
+                                                .decoder(customJwtDecoder)
+                                                .jwtAuthenticationConverter(jwtAuthenticationConverter))
+                                .authenticationEntryPoint(authenticationEntryPoint)
+                                .bearerTokenResolver(cookieBearerTokenResolver)
+                )
+                .oauth2Login(oauth2 ->
+                        oauth2
+                                .userInfoEndpoint(userInfo ->
+                                        userInfo
+                                                .userService(customOAuth2UserService) // mapping oauth2 info to user in db
+                                )
+                                .successHandler(oAuth2LoginSuccessHandler) // generate token or redirect
+                                .failureHandler(customAuthenticationFailureHandler)
+                )
+                .logout(logout ->
+                        logout
+                                .logoutUrl("/api/v1/auth/logout")
+                                .addLogoutHandler(customLogoutHandler)
+                                .logoutSuccessHandler(new CustomLogoutSuccessHandler())
+                                .permitAll()
                 );
         return http.build();
     }

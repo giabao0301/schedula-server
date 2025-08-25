@@ -3,10 +3,13 @@ package com.schedula.schedulaserver.auth;
 import com.schedula.schedulaserver.auth.dto.request.LoginRequest;
 import com.schedula.schedulaserver.auth.dto.request.RegistrationRequest;
 import com.schedula.schedulaserver.auth.dto.response.LoginResponse;
+import com.schedula.schedulaserver.auth.dto.response.TokenResponse;
 import com.schedula.schedulaserver.auth.event.UserVerificationEvent;
 import com.schedula.schedulaserver.auth.jwt.JwtService;
+import com.schedula.schedulaserver.auth.properties.JwtProperties;
 import com.schedula.schedulaserver.auth.service.TokenCacheService;
 import com.schedula.schedulaserver.commons.exception.LoginException;
+import com.schedula.schedulaserver.commons.exception.RefreshTokenException;
 import com.schedula.schedulaserver.commons.exception.RegistrationException;
 import com.schedula.schedulaserver.email.service.EmailValidationService;
 import com.schedula.schedulaserver.user.User;
@@ -36,6 +39,7 @@ public class AuthServiceImpl implements AuthService {
     private static final int TOKEN_EXPIRATION_MINUTES = 5;
     private final JwtService jwtService;
     private final UserMapper userMapper;
+    private final JwtProperties jwtProperties;
 
     @Override
     public String register(RegistrationRequest request) {
@@ -98,18 +102,48 @@ public class AuthServiceImpl implements AuthService {
             throw new LoginException("Invalid credentials");
         }
 
-        String accessToken = jwtService.generateAccessToken(user, Duration.ofMinutes(15));
-        String refreshToken = jwtService.generateRefreshToken(user, Duration.ofDays(7));
+        TokenResponse tokenResponse = assignTokens(user);
 
         UserProfileResponse userProfileResponse = userMapper.toUserProfileResponse(user);
 
         log.info("User {} logged in successfully", request.identifier());
 
         return new LoginResponse(
-                accessToken,
-                refreshToken,
+                tokenResponse,
                 userProfileResponse
         );
+    }
+
+    @Override
+    public TokenResponse assignTokens(User user) {
+        log.info("Assigning tokens for user: {}", user.getEmail());
+
+        String accessToken = jwtService.generateAccessToken(user, Duration.ofMinutes(15));
+        String refreshToken = jwtService.generateRefreshToken(user, Duration.ofDays(7));
+
+        log.info("Tokens assigned for user: {}", user.getEmail());
+        return new TokenResponse(
+                accessToken,
+                refreshToken
+        );
+    }
+
+    @Override
+    public TokenResponse refreshToken(String refreshToken) {
+        if (!jwtService.verifyToken(refreshToken)) {
+            throw new RefreshTokenException("Invalid or expired refresh token");
+        }
+
+        String userId = jwtService.extractSubjectFromToken(refreshToken);
+        User user = userService.getUserById(userId);
+
+        String newAccessToken = jwtService.generateAccessToken(user, jwtProperties.getAccessTokenExp());
+        String newRefreshToken = jwtService.generateRefreshToken(user, jwtProperties.getRefreshTokenExp());
+
+        return TokenResponse.builder()
+                .accessToken(newAccessToken)
+                .refreshToken(newRefreshToken)
+                .build();
     }
 
     private void sendVerificationEmail(String email, String token, String fullName) {
