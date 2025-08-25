@@ -1,4 +1,4 @@
-package com.goldenowl.schedula.auth.handler;
+package com.schedula.schedulaserver.auth.handler;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

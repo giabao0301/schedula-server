@@ -1,6 +1,6 @@
-package com.goldenowl.schedula.auth.handler;
+package com.schedula.schedulaserver.auth.handler;
 
-import com.goldenowl.schedula.auth.properties.OAuth2Properties;
+import com.schedula.schedulaserver.auth.properties.OAuth2Properties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;

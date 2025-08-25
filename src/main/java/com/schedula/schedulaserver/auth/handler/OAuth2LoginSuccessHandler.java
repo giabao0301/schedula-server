@@ -1,12 +1,12 @@
-package com.goldenowl.schedula.auth.handler;
+package com.schedula.schedulaserver.auth.handler;
 
-import com.goldenowl.schedula.auth.dto.response.TokenResponseDTO;
-import com.goldenowl.schedula.auth.properties.OAuth2Properties;
-import com.goldenowl.schedula.auth.service.CookieService;
-import com.goldenowl.schedula.commons.exception.LoginNotValidException;
-import com.goldenowl.schedula.auth.service.AuthService;
-import com.goldenowl.schedula.user.entity.UserEntity;
-import com.goldenowl.schedula.user.repository.UserRepository;
+import com.schedula.schedulaserver.auth.AuthService;
+import com.schedula.schedulaserver.auth.dto.response.TokenResponse;
+import com.schedula.schedulaserver.auth.properties.OAuth2Properties;
+import com.schedula.schedulaserver.auth.service.CookieService;
+import com.schedula.schedulaserver.commons.exception.LoginException;
+import com.schedula.schedulaserver.user.User;
+import com.schedula.schedulaserver.user.UserRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+
 import java.io.IOException;
 
 @Component
@@ -41,14 +42,13 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException, ServletException {
         String username = authentication.getName();
-        UserEntity user = userRepository.findByUsername(username).orElseThrow(
-                () -> new LoginNotValidException("User with username [%s] not found".formatted(username)));
+        User user = userRepository.findByUsername(username).orElseThrow(
+                () -> new LoginException("User with username [%s] not found".formatted(username)));
 
-        TokenResponseDTO tokenResponse = authService.getAssignedTokens(user);
+        TokenResponse tokens = authService.assignTokens(user);
 
-        cookieService.addAccessTokenAndRefreshTokenToHttpOnlyCookie(
-                tokenResponse.getAccessToken(),
-                tokenResponse.getRefreshToken(),
+        cookieService.addTokensToHttpOnlyCookie(
+                tokens,
                 response);
 
         response.sendRedirect(oauth2Properties.getSuccessRedirectUrl());

@@ -1,4 +1,4 @@
-package com.goldenowl.schedula.auth.config;
+package com.schedula.schedulaserver.auth.config;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;

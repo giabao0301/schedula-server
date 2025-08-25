@@ -87,6 +87,7 @@ public class JwtServiceImpl implements JwtService {
         }
     }
 
+    @Override
     public boolean verifyToken(String token) {
         try {
             JWSVerifier verifier = new MACVerifier(jwtProperties.getSecretKey().getBytes());
@@ -102,6 +103,18 @@ public class JwtServiceImpl implements JwtService {
             return new Date().before(expiration);
         } catch (ParseException | JOSEException e) {
             return false;
+        }
+    }
+
+    @Override
+    public String extractSubjectFromToken(String token) {
+        try {
+            SignedJWT signedJWT = SignedJWT.parse(token);
+            JWTClaimsSet claimsSet = signedJWT.getJWTClaimsSet();
+            return claimsSet.getStringClaim("sub");
+        } catch (ParseException e) {
+            log.error("Failed to parse token", e);
+            throw new TokenGenerationException("Failed to extract username from token");
         }
     }
 

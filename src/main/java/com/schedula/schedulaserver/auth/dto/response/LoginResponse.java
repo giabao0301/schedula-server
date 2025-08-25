@@ -2,9 +2,8 @@ package com.schedula.schedulaserver.auth.dto.response;
 
 import com.schedula.schedulaserver.user.dto.response.UserProfileResponse;
 
-public record LoginResponse (
-        String accessToken,
-        String refreshToken,
+public record LoginResponse(
+        TokenResponse tokens,
         UserProfileResponse user
 ) {
 }

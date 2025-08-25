@@ -1,6 +1,6 @@
-package com.goldenowl.schedula.auth.entity;
+package com.schedula.schedulaserver.auth.dto.response;
 
-import com.goldenowl.schedula.user.entity.UserEntity;
+import com.schedula.schedulaserver.user.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
@@ -9,10 +9,10 @@ import java.util.Map;
 
 public class CustomOAuth2User implements OAuth2User {
 
-    private final UserEntity user;
+    private final User user;
     private final Collection<? extends GrantedAuthority> authorities;
 
-    public CustomOAuth2User(UserEntity user, Collection<? extends GrantedAuthority> authorities) {
+    public CustomOAuth2User(User user, Collection<? extends GrantedAuthority> authorities) {
         this.user = user;
         this.authorities = authorities;
     }
